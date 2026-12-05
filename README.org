@@ -1,0 +1,7 @@
+* AriaNote
+AriaNote is an application that let's you capture input from your piano, edit and render MIDI files for creating synthesia-like videos.
+
+
+* TODO
+- SysEx Events
+- Meta Events
