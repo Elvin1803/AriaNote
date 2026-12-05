@@ -24,9 +24,16 @@ namespace midi
         uint32_t u32();
 
         /*
+         * Returns the current byte, does not consume it.
+         */
+        uint8_t Peek();
+
+        /*
          * Skip the next n bytes.
          */
         void Skip(size_t n);
+
+        size_t GetCursorPos() const;
 
     private:
         /*

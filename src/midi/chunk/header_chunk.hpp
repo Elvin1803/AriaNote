@@ -5,14 +5,8 @@
 
 namespace midi
 {
-    class TickDivision : ISerializable
+    class TickDivision : public ISerializable
     {
-        virtual std::ostream& Print(std::ostream& out) const = 0;
-
-        friend std::ostream& operator<<(std::ostream& out, const TickDivision& tickdiv)
-        {
-            return tickdiv.Print(out);
-        }
     };
 
     class MetricalTiming final : public TickDivision
@@ -87,15 +81,15 @@ namespace midi
         void SetNumberOfTracks(uint16_t ntracks);
         void SetTickdiv(std::unique_ptr<TickDivision> tickdiv);
 
-        friend std::ostream& operator<<(std::ostream& out, const HeaderChunk& h)
+        virtual std::ostream& Print(std::ostream& out) const override
         {
-            out << "Header Chunk: {Format: " << h.m_format
-                << ", Number of tracks: " << h.m_ntracks
+            out << "Header Chunk: {Format: " << m_format
+                << ", Number of tracks: " << m_ntracks
                 << ", ";
 
-            if (h.m_tickdiv)
+            if (m_tickdiv)
             {
-                out << *h.m_tickdiv;
+                out << *m_tickdiv;
             }
             else
             {

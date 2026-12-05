@@ -28,6 +28,14 @@ namespace midi
         // 3 bytes : 8n note velocity
         virtual void Serialize(std::vector<uint8_t>& output) const override;
 
+        virtual std::ostream& Print(std::ostream& out) const override
+        {
+            out << "Note Off: {channel" << static_cast<int>(m_channel)
+                << ", note: " << static_cast<int>(m_note)
+                << ", velocity:" << static_cast<int>(m_velocity) << "}";
+            return out;
+        }
+
     private:
         uint8_t m_note;
         uint8_t m_velocity = 64;
@@ -44,6 +52,14 @@ namespace midi
 
         // 3 bytes : 9n note velocity
         virtual void Serialize(std::vector<uint8_t>& output) const override;
+
+        virtual std::ostream& Print(std::ostream& out) const override
+        {
+            out << "Note On: {channel" << static_cast<int>(m_channel)
+                << ", note: " << static_cast<int>(m_note)
+                << ", velocity:" << static_cast<int>(m_velocity) << "}";
+            return out;
+        }
 
     private:
         uint8_t m_note;
@@ -62,6 +78,14 @@ namespace midi
         // 3 bytes : An note pressure
         virtual void Serialize(std::vector<uint8_t>& output) const override;
 
+        virtual std::ostream& Print(std::ostream& out) const override
+        {
+            out << "Polyphonic Pressure: {channel" << static_cast<int>(m_channel)
+                << ", note: " << static_cast<int>(m_note)
+                << ", pressure:" << static_cast<int>(m_pressure) << "}";
+            return out;
+        }
+
     private:
         uint8_t m_note;
         uint8_t m_pressure;
@@ -78,6 +102,14 @@ namespace midi
 
         // 3 bytes : Bn controller value
         virtual void Serialize(std::vector<uint8_t>& output) const override;
+
+        virtual std::ostream& Print(std::ostream& out) const override
+        {
+            out << "Controller Change: {channel" << static_cast<int>(m_channel)
+                << ", controller: " << static_cast<int>(m_controller)
+                << ", value:" << static_cast<int>(m_value) << "}";
+            return out;
+        }
 
     private:
         uint8_t m_controller;
@@ -96,6 +128,13 @@ namespace midi
         // 2 bytes : Cn program
         virtual void Serialize(std::vector<uint8_t>& output) const override;
 
+        virtual std::ostream& Print(std::ostream& out) const override
+        {
+            out << "Program Change: {channel" << static_cast<int>(m_channel)
+                << ", program: " << static_cast<int>(m_program) << "}";
+            return out;
+        }
+
     private:
         uint8_t m_program;
     };
@@ -112,6 +151,13 @@ namespace midi
         // 2 bytes : Dn pressure
         virtual void Serialize(std::vector<uint8_t>& output) const override;
 
+        virtual std::ostream& Print(std::ostream& out) const override
+        {
+            out << "Channel Pressure: {channel" << static_cast<int>(m_channel)
+                << ", pressure: " << static_cast<int>(m_pressure) << "}";
+            return out;
+        }
+
     private:
         uint8_t m_pressure;
     };
@@ -127,6 +173,14 @@ namespace midi
 
         // 3 bytes : En lsb msb
         virtual void Serialize(std::vector<uint8_t>& output) const override;
+
+        virtual std::ostream& Print(std::ostream& out) const override
+        {
+            out << "Pitch Bend: {channel" << static_cast<int>(m_channel)
+                << ", lsb: " << static_cast<int>(m_lsb)
+                << ", msb: " << static_cast<int>(m_msb) << "}";
+            return out;
+        }
 
     private:
         // lsb (0 - 127) and msb (0 - 127) together form a 14-bit number, allowing fine adjustment to pitch.

@@ -54,10 +54,21 @@ namespace midi {
         return (static_cast<uint32_t>(u16()) << 16) | static_cast<uint32_t>(u16());
     }
 
+    uint8_t FileReader::Peek()
+    {
+        Need(1);
+        return m_bytes[m_cursorPos];
+    }
+
     void FileReader::Skip(size_t n)
     {
         Need(n);
         m_cursorPos += n;
+    }
+
+    size_t FileReader::GetCursorPos() const
+    {
+        return m_cursorPos;
     }
 
 

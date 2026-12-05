@@ -13,7 +13,7 @@ namespace midi
     inline constexpr std::string_view s_headerIdentifier = "MThd";
     inline constexpr std::string_view s_trackIdentifier  = "MTrk";
 
-    enum class EventType : uint8_t
+    enum class MidiEventType : uint8_t
     {
         // ------------------------------
         // Midi events
@@ -35,24 +35,7 @@ namespace midi
         ChannelPressure = 0xD0,
         // This message is sent to indicate a change in the pitch wheel. The pitch wheel is measured by a fourteen bit
         // value. Centre (no pitch change) is 2000H. Sensitivity is a function of the transmitter.
-        PitchBend       = 0xE0,
-
-        // ------------------------------
-        // SysEx events
-        // ------------------------------
-        // <sysex event> is used to specify a MIDI system exclusive message, either as one unit or in packets, or as an
-        // "escape" to specify any arbitrary bytes to be transmitted.
-        SysEx           = 0xF0,
-        // Another form of sysex event is provided which does not imply that an F0 should be transmitted. This may be
-        // used as an "escape" to provide for the transmission of things which would not otherwise be legal, including
-        // system realtime messages, song pointer or select, MIDI Time Code, etc.
-        SysExEscape     = 0xF7,
-
-        // ------------------------------
-        // Meta events
-        // ------------------------------
-        // <meta-event> specifies non-MIDI information useful to this format or to sequencers.
-        Meta            = 0xFF
+        PitchBend       = 0xE0
     };
 
 } // namespace midi
