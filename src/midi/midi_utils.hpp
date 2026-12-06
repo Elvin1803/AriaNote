@@ -4,6 +4,14 @@
 namespace midi
 {
 
+    template <typename... Ts>
+    std::ostream& operator<<(std::ostream& out, const std::variant<Ts...>& v)
+    {
+        std::visit([&out](const auto& e) {out << e;}, v);
+        return out;
+    }
+
+
     class FileReader
     {
     public:

@@ -70,12 +70,12 @@ namespace midi {
         auto tickdiv = midiReader.u16();
         if ((tickdiv & 0x8000) == 0) // Metrical timing
         {
-            auto ticksPerQuarterNote = (tickdiv & 0x7FFF);
+            auto ticksPerQuarterNote = static_cast<uint16_t>(tickdiv & 0x7FFF);
             if (ticksPerQuarterNote == 0)
             {
                 throw std::runtime_error("Invalid MIDI file: Invalid ticks per quarter note");
             }
-            m_headerChunk.SetTickdiv(std::make_unique<MetricalTiming>(ticksPerQuarterNote));
+            m_headerChunk.SetTickdiv(MetricalTiming{ticksPerQuarterNote});
         }
         else // Timecode timing
         {
@@ -92,7 +92,7 @@ namespace midi {
             {
                 throw std::runtime_error("Invalid MIDI file: Invalid subframe resolution");
             }
-            m_headerChunk.SetTickdiv(std::make_unique<TimeCodeTiming>(fps, subframeResolution));
+            m_headerChunk.SetTickdiv(TimeCodeTiming{fps, subframeResolution});
         }
 
         midiReader.Skip(headerLen - 6);
@@ -116,17 +116,18 @@ namespace midi {
         // Add a new track chunk
         m_trackChunks.emplace_back();
         // Parse all the events
+        uint8_t runningStatus = 0;
         while (midiReader.GetCursorPos() < chunkEndPos)
         {
             uint32_t deltaTime = ParseVariableLengthQuantity(midiReader);
 
-            m_trackChunks.back().PushEvent(deltaTime, ParseEvent(midiReader));
+            m_trackChunks.back().PushEvent(deltaTime, ParseEvent(midiReader, runningStatus));
         }
 
         currentTrackNumber++;
     }
 
-    std::unique_ptr<Event> MidiRepresentation::ParseEvent(FileReader& midiReader)
+    Event MidiRepresentation::ParseEvent(FileReader& midiReader, uint8_t& runningStatus)
     {
         auto statusByte = midiReader.Peek();
 
@@ -138,11 +139,11 @@ namespace midi {
          */
         if (statusByte < 0x80)
         {
-            if (m_runningStatus == 0) // cleared running status is invalid in this case
+            if (runningStatus == 0) // cleared running status is invalid in this case
             {
                 throw std::runtime_error("Invalid MIDI file: Encountered an invalid event");
             }
-            statusByte = m_runningStatus;
+            statusByte = runningStatus;
         }
         else
         {
@@ -151,22 +152,22 @@ namespace midi {
 
         if (statusByte == 0xFF)
         {
-            m_runningStatus = 0;
+            runningStatus = 0;
             return ParseMetaEvent(midiReader);
         }
 
         if (statusByte == 0xF0 || statusByte == 0xF7)
         {
-            m_runningStatus = 0;
+            runningStatus = 0;
             return ParseSysExEvent(midiReader);
         }
 
         // It means we are parsing a MIDI event. It that case, the running status is set:
-        m_runningStatus = statusByte;
+        runningStatus = statusByte;
         return ParseMidiEvent(midiReader, statusByte);
     }
 
-    std::unique_ptr<Event> MidiRepresentation::ParseMidiEvent(FileReader& midiReader, uint8_t statusByte)
+    Event MidiRepresentation::ParseMidiEvent(FileReader& midiReader, uint8_t statusByte)
     {
         uint8_t channel = statusByte & 0x0F;
 
@@ -175,31 +176,31 @@ namespace midi {
         switch (static_cast<MidiEventType>(statusByte & 0xF0))
         {
         case MidiEventType::NoteOff:
-            return std::make_unique<NoteOffEvent>(channel, val1, midiReader.u8());
+            return NoteOffEvent{channel, val1, midiReader.u8()};
         case MidiEventType::NoteOn:
-            return std::make_unique<NoteOnEvent>(channel, val1, midiReader.u8());
+            return NoteOnEvent{channel, val1, midiReader.u8()};
         case MidiEventType::PolyPressure:
-            return std::make_unique<PitchBendEvent>(channel, val1, midiReader.u8());
+            return PolyphonicPressureEvent{channel, val1, midiReader.u8()};
         case MidiEventType::ControlChange:
-            return std::make_unique<ControllerChangeEvent>(channel, val1, midiReader.u8());
+            return ControllerChangeEvent{channel, val1, midiReader.u8()};
         case MidiEventType::ProgramChange:
-            return std::make_unique<ProgramChangeEvent>(channel, val1);
+            return ProgramChangeEvent{channel, val1};
         case MidiEventType::ChannelPressure:
-            return std::make_unique<ChannelPressureEvent>(channel, val1);
+            return ChannelPressureEvent{channel, val1};
         case MidiEventType::PitchBend:
-            return std::make_unique<PitchBendEvent>(channel, val1, midiReader.u8());
+            return PitchBendEvent{channel, static_cast<uint16_t>((midiReader.u8() << 7) | val1)};
         default:
             throw std::runtime_error("Invalid MIDI file: Invalid MIDI event");
         }
     }
 
-    std::unique_ptr<Event> MidiRepresentation::ParseSysExEvent(FileReader& midiReader)
+    Event MidiRepresentation::ParseSysExEvent(FileReader& midiReader)
     {
         // FIXME
-        return nullptr;
+        return {};
     }
 
-    std::unique_ptr<Event> MidiRepresentation::ParseMetaEvent(FileReader& midiReader)
+    Event MidiRepresentation::ParseMetaEvent(FileReader& midiReader)
     {
         // FIXME
         uint8_t type = midiReader.u8();
@@ -207,7 +208,7 @@ namespace midi {
 
         midiReader.Skip(len);
 
-        return nullptr;
+        return {};
     }
 
     uint32_t MidiRepresentation::ParseVariableLengthQuantity(FileReader& midiReader)

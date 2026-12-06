@@ -1,36 +1,23 @@
 #include "header_chunk.hpp"
 
+#include "midi/midi_utils.hpp"
+
 namespace midi
 {
 
-    void MetricalTiming::Serialize(std::vector<uint8_t>& output) const
-    {
-        LOG_WARN("MetricalTiming::Serialize not implemented");
-    }
-
-    void TimeCodeTiming::Serialize(std::vector<uint8_t>& output) const
-    {
-        LOG_WARN("TimeCode::Serialize not implemented");
-    }
-
-    void HeaderChunk::Serialize(std::vector<uint8_t>& output) const
-    {
-        LOG_WARN("HeaderChunk::Serialize not implemented");
-    }
-
-    uint16_t HeaderChunk::GetFormat()
+    const uint16_t HeaderChunk::GetFormat() const
     {
         return m_format;
     }
 
-    uint16_t HeaderChunk::GetNumberOfTracks()
+    const uint16_t HeaderChunk::GetNumberOfTracks() const
     {
         return m_ntracks;
     }
 
-    const TickDivision* HeaderChunk::GetTickdiv()
+    const TickDivision HeaderChunk::GetTickdiv() const
     {
-        return m_tickdiv.get();
+        return m_tickdiv;
     }
 
     void HeaderChunk::SetFormat(uint16_t format)
@@ -43,9 +30,47 @@ namespace midi
         m_ntracks = ntracks;
     }
 
-    void HeaderChunk::SetTickdiv(std::unique_ptr<TickDivision> tickdiv)
+    void HeaderChunk::SetTickdiv(TickDivision tickdiv)
     {
-        m_tickdiv = std::move(tickdiv);
+        m_tickdiv = tickdiv;
+    }
+
+    void Serialize(const MetricalTiming& t, std::vector<uint8_t>& output)
+    {
+        LOG_WARN("MetricalTiming::Serialize not implemented");
+    }
+
+    void Serialize(const TimeCodeTiming& t, std::vector<uint8_t>& output)
+    {
+        LOG_WARN("TimeCode::Serialize not implemented");
+    }
+
+    void Serialize(const HeaderChunk& chunk, std::vector<uint8_t>& output)
+    {
+        LOG_WARN("HeaderChunk::Serialize not implemented");
+    }
+
+    std::ostream& operator<<(std::ostream& out, const MetricalTiming& t)
+    {
+        out << "MetricalTiming: {ticksPerQuarterNote: " << t.ticksPerQuarterNote << "}";
+        return out;
+    }
+
+    std::ostream& operator<<(std::ostream& out, const TimeCodeTiming& t)
+    {
+        out << "MetricalTiming: {fps: " << static_cast<int>(t.fps)
+            << ", subframeResolution: " << static_cast<int>(t.subframeResolution) << "}";
+
+        return out;
+    }
+
+    std::ostream& operator<<(std::ostream& out, const HeaderChunk& chunk)
+    {
+        out << "Header Chunk: {Format: " << chunk.GetFormat()
+            << ", Number of tracks: " << chunk.GetNumberOfTracks()
+            << ", " << chunk.GetTickdiv() << "}";
+
+        return out;
     }
 
 } // namespace midi

@@ -1,21 +1,53 @@
 #include "track_chunk.hpp"
 
+#include "midi/midi_utils.hpp"
+
 namespace midi
 {
 
-    void TrackEvent::Serialize(std::vector<uint8_t>& output) const
+    const std::vector<TrackEvent>& TrackChunk::GetEvents() const
     {
-        LOG_WARN("TrackEvent::Serialize not implemented");
+        return m_events;
     }
 
-    void TrackChunk::PushEvent(uint32_t deltaTime, std::unique_ptr<Event> event)
+    void TrackChunk::PushEvent(uint32_t deltaTime, Event event)
     {
         m_events.emplace_back(deltaTime, std::move(event));
     }
 
-    void TrackChunk::Serialize(std::vector<uint8_t>& output) const
+    void Serialize(const TrackEvent& e, std::vector<uint8_t>& output)
+    {
+        LOG_WARN("TrackEvent::Serialize not implemented");
+    }
+
+    void Serialize(const TrackChunk& chunk, std::vector<uint8_t>& output)
     {
         LOG_WARN("TrackChunk::Serialize not implemented");
+    }
+
+    std::ostream& operator<<(std::ostream& out, const TrackEvent& event)
+    {
+        out << "Track Event: {deltaTime: " << event.deltaTime
+            << ", Event: " << event.event << "}";
+
+        return out;
+    }
+
+    std::ostream& operator<<(std::ostream& out, const TrackChunk& chunk)
+    {
+        const auto& events = chunk.GetEvents();
+        out << "Track Chunk: {";
+        for (auto it = events.begin(); it != events.end(); it++)
+        {
+            if (it != events.begin())
+            {
+                out << "\n";
+            }
+            out << *it;
+        }
+        out << "}";
+
+        return out;
     }
 
 } // namespace midi

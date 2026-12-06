@@ -20,11 +20,11 @@ namespace midi
         void ParseHeader(FileReader& midiReader);
         void ParseTrack(FileReader& midiReader, uint16_t& currentTrackNumber);
 
-        std::unique_ptr<Event> ParseEvent(FileReader& midiReader);
+        Event ParseEvent(FileReader& midiReader, uint8_t& runningStatus);
 
-        std::unique_ptr<Event> ParseMidiEvent(FileReader& midiReader, uint8_t statusByte);
-        std::unique_ptr<Event> ParseSysExEvent(FileReader& midiReader);
-        std::unique_ptr<Event> ParseMetaEvent(FileReader& midiReader);
+        Event ParseMidiEvent(FileReader& midiReader, uint8_t statusByte);
+        Event ParseSysExEvent(FileReader& midiReader);
+        Event ParseMetaEvent(FileReader& midiReader);
 
         /*
          * For a variable length quantity, only the bottom 7 bits of each of these bytes contributes towards it, the top
@@ -37,8 +37,6 @@ namespace midi
     private:
         HeaderChunk m_headerChunk;
         std::vector<TrackChunk> m_trackChunks;
-
-        uint8_t m_runningStatus = 0;
     };
 
 } // namespace midi

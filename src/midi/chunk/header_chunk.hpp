@@ -1,105 +1,37 @@
 #ifndef _HEADER_CHUNK_HPP_
 #define _HEADER_CHUNK_HPP_
 
-#include "midi/iserializable.hpp"
-
 namespace midi
 {
-    class TickDivision : public ISerializable
+
+    struct MetricalTiming
     {
+        uint16_t ticksPerQuarterNote; // Quarter note == Noire en français
     };
 
-    class MetricalTiming final : public TickDivision
+    struct TimeCodeTiming
     {
-    public:
-        MetricalTiming(uint16_t ticksPerQuarterNote)
-            : m_ticksPerQuarterNote(ticksPerQuarterNote) {}
-
-        /*
-         * - Bit 15 = 0 (Metrical timing)
-         *
-         * - Bits 0 - 14 are a 15-bit number indicating the number of sub-divisions of a quarter note
-         */
-        virtual void Serialize(std::vector<uint8_t>& output) const override;
-
-        virtual std::ostream& Print(std::ostream& out) const override
-        {
-            out << "MetricalTiming: {ticksPerQuarterNote: " << m_ticksPerQuarterNote << "}";
-            return out;
-        }
-
-    private:
-        uint16_t m_ticksPerQuarterNote = 96; // Quarter note == Noire en français
+        uint8_t fps;
+        uint8_t subframeResolution;
     };
 
-    class TimeCodeTiming final : public TickDivision
-    {
-    public:
-        TimeCodeTiming(uint8_t fps, uint8_t subframeResolution)
-            : m_fps(fps), m_subframeResolution(subframeResolution) {}
-
-        /*
-         * - Bit 15 = 1 (timecode timing)
-         *
-         * - Bits 8 - 14  specifies the number of frames per second (fps), and will be one of the four SMPTE standards:
-         * 24, 25, 29 or 30, though expressed as a negative value (using 2's complement notation).
-         *
-         * - Bits 0 - 7 (the second byte) specifies the sub-frame resolution, i.e. the number of sub-divisions of a
-         * frame. Typical values are 4 (corresponding to MIDI Time Code), 8, 10, 80 (corresponding to SMPTE bit
-         * resolution), or 100.
-         */
-        virtual void Serialize(std::vector<uint8_t>& output) const override;
-
-        virtual std::ostream& Print(std::ostream& out) const override
-        {
-            out << "MetricalTiming: {fps: " << m_fps
-                << ", subframeResolution: " << m_subframeResolution << "}";
-
-            return out;
-        }
-
-    private:
-        uint8_t m_fps = 24;
-        uint8_t m_subframeResolution = 4;
-    };
+    using TickDivision = std::variant<MetricalTiming, TimeCodeTiming>;
 
 
     /*
      * The Header chunk (identifier = MThd) has a fixed length and contains a few global properties pertaining to the
      * file as a whole. It should be the first chunk in the file, and this should be the only occurrence.
      */
-    class HeaderChunk final : public ISerializable
+    class HeaderChunk
     {
     public:
-        virtual void Serialize(std::vector<uint8_t>& output) const override;
-
-        uint16_t GetFormat();
-        uint16_t GetNumberOfTracks();
-        const TickDivision* GetTickdiv();
+        const uint16_t GetFormat() const;
+        const uint16_t GetNumberOfTracks() const;
+        const TickDivision GetTickdiv() const;
 
         void SetFormat(uint16_t format);
         void SetNumberOfTracks(uint16_t ntracks);
-        void SetTickdiv(std::unique_ptr<TickDivision> tickdiv);
-
-        virtual std::ostream& Print(std::ostream& out) const override
-        {
-            out << "Header Chunk: {Format: " << m_format
-                << ", Number of tracks: " << m_ntracks
-                << ", ";
-
-            if (m_tickdiv)
-            {
-                out << *m_tickdiv;
-            }
-            else
-            {
-                out << "nullptr";
-            }
-
-            out << "}";
-
-            return out;
-        }
+        void SetTickdiv(TickDivision tickdiv);
 
     private:
         /*
@@ -137,8 +69,32 @@ namespace midi
         /*
          * Specifies the meaning of the delta-times
          */
-        std::unique_ptr<TickDivision> m_tickdiv = nullptr;
+        TickDivision m_tickdiv;
     };
+
+    /*
+     * - Bit 15 = 0 (Metrical timing)
+     *
+     * - Bits 0 - 14 are a 15-bit number indicating the number of sub-divisions of a quarter note
+     */
+    void Serialize(const MetricalTiming& t, std::vector<uint8_t>& output);
+    /*
+     * - Bit 15 = 1 (timecode timing)
+     *
+     * - Bits 8 - 14  specifies the number of frames per second (fps), and will be one of the four SMPTE standards:
+     * 24, 25, 29 or 30, though expressed as a negative value (using 2's complement notation).
+     *
+     * - Bits 0 - 7 (the second byte) specifies the sub-frame resolution, i.e. the number of sub-divisions of a
+     * frame. Typical values are 4 (corresponding to MIDI Time Code), 8, 10, 80 (corresponding to SMPTE bit
+     * resolution), or 100.
+     */
+    void Serialize(const TimeCodeTiming& t, std::vector<uint8_t>& output);
+
+    void Serialize(const HeaderChunk& chunk, std::vector<uint8_t>& output);
+
+    std::ostream& operator<<(std::ostream& out, const MetricalTiming& t);
+    std::ostream& operator<<(std::ostream& out, const TimeCodeTiming& t);
+    std::ostream& operator<<(std::ostream& out, const HeaderChunk& chunk);
 
 } // namespace midi
 

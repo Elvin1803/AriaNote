@@ -1,22 +1,21 @@
 #ifndef _SYSEX_EVENT_HPP_
 #define _SYSEX_EVENT_HPP_
 
-#include "event.hpp"
-
 namespace midi
 {
 
     // FIXME: I don't understand continuation events nor escape sequences
-    class SysExEvent final : public Event
+    struct SysExEvent
     {
-    public:
         SysExEvent();
 
-        virtual void Serialize(std::vector<uint8_t>& output) const override;
-
-    private:
-        std::string m_message;
+        std::string message;
     };
+
+    void Serialize(const SysExEvent& e, std::vector<uint8_t>& output);
+
+    std::ostream& operator<<(std::ostream& out, const SysExEvent& e);
+
 
 } // namespace midi
 
