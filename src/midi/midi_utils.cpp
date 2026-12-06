@@ -1,10 +1,8 @@
 #include "midi_utils.hpp"
 
-#include "midi_format.hpp"
-
 namespace midi {
 
-    FileReader::FileReader(const std::string& file)
+    ByteReader::ByteReader(const std::string& file)
     {
         std::ifstream f(file, std::ios::binary);
         if (!f.is_open())
@@ -16,64 +14,66 @@ namespace midi {
         f.close();
     }
 
-    bool FileReader::ConsumeHeaderIdentifier()
+    bool ByteReader::ConsumeIdentifier(std::string_view identifier)
     {
-        if (!CheckIdentifier(s_headerIdentifier))
-        {
-            return false;
-        }
-
-        Skip(s_headerIdentifier.size());
-        return true;
+        auto res = CheckIdentifier(identifier);
+        Skip(identifier.size());
+        return res;
     }
 
-    bool FileReader::ConsumeTrackIdentifier()
-    {
-        if (!CheckIdentifier(s_trackIdentifier))
-        {
-            return false;
-        }
-
-        Skip(s_trackIdentifier.size());
-        return true;
-    }
-
-    uint8_t FileReader::u8()
+    uint8_t ByteReader::u8()
     {
         Need(1);
         return m_bytes[m_cursorPos++];
     }
 
-    uint16_t FileReader::u16()
+    uint16_t ByteReader::u16()
     {
         return (static_cast<uint16_t>(u8()) << 8) | static_cast<uint16_t>(u8());
     }
 
-    uint32_t FileReader::u32()
+    uint32_t ByteReader::u32()
     {
         return (static_cast<uint32_t>(u16()) << 16) | static_cast<uint32_t>(u16());
     }
 
-    uint8_t FileReader::Peek()
+    uint32_t ByteReader::vlq()
+    {
+        uint32_t res = 0;
+        for (int i = 0; i < 4; i++) // maximum 4 bytes for the delta time.
+        {
+            uint8_t byte = u8();
+            res = (res << 7) | (byte & 0x7F);
+            if ((byte & 0x80) == 0) // means it's the final byte of the VLQ
+            {
+                return res;
+            }
+        }
+
+        // If we reach this, it means the VLQ is more than 4 bytes, which is not allowed in MIDI
+        throw std::runtime_error("Invalid MIDI file: Invalid VLQ");
+    }
+
+    uint8_t ByteReader::Peek()
     {
         Need(1);
         return m_bytes[m_cursorPos];
     }
 
-    void FileReader::Skip(size_t n)
+    void ByteReader::Skip(size_t n)
     {
         Need(n);
         m_cursorPos += n;
     }
 
-    size_t FileReader::GetCursorPos() const
+    size_t ByteReader::GetCursorPos() const
     {
         return m_cursorPos;
     }
 
 
     // Private methods
-    void FileReader::Need(size_t n) const
+    void ByteReader::Need(size_t n) const
     {
         if (n > m_bytes.size() || m_cursorPos > m_bytes.size() - n)
         {
@@ -81,7 +81,7 @@ namespace midi {
         }
     }
 
-    bool FileReader::CheckIdentifier(std::string_view identifier) const
+    bool ByteReader::CheckIdentifier(std::string_view identifier) const
     {
         Need(identifier.length());
 

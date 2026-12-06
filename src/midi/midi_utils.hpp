@@ -11,17 +11,19 @@ namespace midi
         return out;
     }
 
-
-    class FileReader
+    /*
+     * This class will help decode a file or a byte array as MIDI format.
+     */
+    class ByteReader
     {
     public:
-        FileReader(const std::string& file);
+        explicit ByteReader(const std::vector<uint8_t>& bytes);
+        explicit ByteReader(const std::string& file);
 
         /*
          * Assumes the next bytes are the Header/Track Chunk identifier, and consumes them.
          */
-        bool ConsumeHeaderIdentifier();
-        bool ConsumeTrackIdentifier();
+        bool ConsumeIdentifier(std::string_view identifier);
 
         /*
          * Read the next byte(s) and consumes them.
@@ -30,6 +32,14 @@ namespace midi
         uint8_t u8();
         uint16_t u16();
         uint32_t u32();
+
+        /*
+         * For a variable length quantity, only the bottom 7 bits of each of these bytes contributes towards it, the top
+         * bit being used to indicate (when it is set) that another byte follows. In our case, we assume the quantity
+         * is stored using no more than 4 bytes.
+         * Otherwise, the code will throw a runtime error.
+         */
+        uint32_t vlq();
 
         /*
          * Returns the current byte, does not consume it.
