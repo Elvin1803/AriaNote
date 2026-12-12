@@ -34,6 +34,11 @@ namespace midi
         uint32_t u32();
 
         /*
+         * Consumes the next *count* bytes and returns them in a vector.
+         */
+        std::vector<uint8_t> GetBytes(uint32_t count);
+
+        /*
          * For a variable length quantity, only the bottom 7 bits of each of these bytes contributes towards it, the top
          * bit being used to indicate (when it is set) that another byte follows. In our case, we assume the quantity
          * is stored using no more than 4 bytes.

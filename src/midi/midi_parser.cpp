@@ -1,8 +1,10 @@
 #include "midi_parser.hpp"
 
+#include "chunk/event/meta_event.hpp"
 #include "midi_format.hpp"
 
-namespace midi::parser {
+namespace midi {
+namespace parser {
 
     HeaderChunk ParseHeader(ByteReader& midiReader)
     {
@@ -159,13 +161,95 @@ namespace midi::parser {
 
     Event ParseMetaEvent(ByteReader& midiReader)
     {
-        // FIXME
-        uint8_t type = midiReader.u8();
-        auto len = midiReader.vlq();
+        const uint8_t type = midiReader.u8();
+        const uint32_t length = midiReader.vlq();
 
-        midiReader.Skip(len);
+        auto data = midiReader.GetBytes(length);
 
-        return {};
+        switch (static_cast<MetaEventType>(type))
+        {
+        case MetaEventType::SequenceNumber:
+            if (length == 2)
+            {
+                return SequenceNumberEvent{static_cast<uint16_t>((data[0] << 8) | data[1])};
+            }
+            break;
+
+        // All text events
+        case MetaEventType::Text:
+            return TextEvent{std::string(data.begin(), data.end())};
+        case MetaEventType::Copyright:
+            return CopyrightEvent{std::string(data.begin(), data.end())};
+        case MetaEventType::TrackName:
+            return TrackNameEvent{std::string(data.begin(), data.end())};
+        case MetaEventType::InstrumentName:
+            return InstrumentNameEvent{std::string(data.begin(), data.end())};
+        case MetaEventType::Lyric:
+            return LyricEvent{std::string(data.begin(), data.end())};
+        case MetaEventType::Marker:
+            return MarkerEvent{std::string(data.begin(), data.end())};
+        case MetaEventType::CuePoint:
+            return CuePointEvent{std::string(data.begin(), data.end())};
+        case MetaEventType::ProgramName:
+            return ProgramNameEvent{std::string(data.begin(), data.end())};
+        case MetaEventType::DeviceName:
+            return DeviceNameEvent{std::string(data.begin(), data.end())};
+
+        case MetaEventType::ChannelPrefix:
+            if (length == 1)
+            {
+                return ChannelPrefixEvent{data[0]};
+            }
+            break;
+
+        case MetaEventType::MidiPort:
+            if (length == 1)
+            {
+                return MidiPortEvent{data[0]};
+            }
+            break;
+
+        case MetaEventType::EndOfTrack:
+            if (length == 0)
+            {
+                return EndOfTrackEvent{};
+            }
+            break;
+
+        case MetaEventType::SetTempo:
+            if (length == 3)
+            {
+                return SetTempoEvent{static_cast<uint32_t>((data[0] << 16) | (data[1] << 8) | data[2])};
+            }
+            break;
+
+        case MetaEventType::SmpteOffset:
+            if (length == 5)
+            {
+                return SmpteOffsetEvent{data[0], data[1], data[2], data[3], data[4]};
+            }
+            break;
+
+        case MetaEventType::TimeSignature:
+            if (length == 4)
+            {
+                return TimeSignatureEvent{data[0], data[1], data[2], data[3]};
+            }
+            break;
+
+        case MetaEventType::KeySignature:
+            if (length == 2)
+            {
+                return KeySignatureEvent{static_cast<int8_t>(data[0]), data[1] != 0};
+            }
+            break;
+
+        case MetaEventType::SequencerSpecific:
+            return SequencerSpecificEvent{std::move(data)};
+        }
+
+        return UnknownMetaEvent{type, std::move(data)};
     }
 
-}
+} // namespace parser
+} // namespace midi

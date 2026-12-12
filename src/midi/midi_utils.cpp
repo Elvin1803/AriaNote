@@ -37,6 +37,17 @@ namespace midi {
         return (static_cast<uint32_t>(u16()) << 16) | static_cast<uint32_t>(u16());
     }
 
+    std::vector<uint8_t> ByteReader::GetBytes(uint32_t count)
+    {
+        std::vector<uint8_t> res;
+        for (auto i = 0; i < count; i++)
+        {
+            res.push_back(u8());
+        }
+
+        return res;
+    }
+
     uint32_t ByteReader::vlq()
     {
         uint32_t res = 0;

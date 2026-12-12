@@ -1,6 +1,7 @@
 #ifndef _EVENT_HPP_
 #define _EVENT_HPP_
 
+#include "meta_event.hpp"
 #include "midi_event.hpp"
 #include "sysex_event.hpp"
 
@@ -15,7 +16,27 @@ namespace midi
                                    ChannelPressureEvent,
                                    PitchBendEvent>;
 
-    using Event = std::variant<MidiEvent, SysExEvent>;
+    using MetaEvent = std::variant<SequenceNumberEvent,
+                                   TextEvent,
+                                   CopyrightEvent,
+                                   TrackNameEvent,
+                                   InstrumentNameEvent,
+                                   LyricEvent,
+                                   MarkerEvent,
+                                   CuePointEvent,
+                                   ProgramNameEvent,
+                                   DeviceNameEvent,
+                                   ChannelPrefixEvent,
+                                   MidiPortEvent,
+                                   EndOfTrackEvent,
+                                   SetTempoEvent,
+                                   SmpteOffsetEvent,
+                                   TimeSignatureEvent,
+                                   KeySignatureEvent,
+                                   SequencerSpecificEvent,
+                                   UnknownMetaEvent>;
+
+    using Event = std::variant<MidiEvent, SysExEvent, MetaEvent>;
 
 } // namespace midi
 
