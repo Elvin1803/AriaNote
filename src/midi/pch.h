@@ -1,9 +1,6 @@
-#ifndef _PCH_H_
-#define _PCH_H_
+#ifndef _MIDI_PCH_H_
+#define _MIDI_PCH_H_
 
-#include <chrono>
-
-#include <format>
 #include <fstream>
 
 #include <iostream>
@@ -16,6 +13,6 @@
 #include <variant>
 #include <vector>
 
-#include "utils/logger.hpp"
+#include <utils/logger.hpp>
 
-#endif /* _PCH_H_ */
+#endif /* _MIDI_PCH_H_ */

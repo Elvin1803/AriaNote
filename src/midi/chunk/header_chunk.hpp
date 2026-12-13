@@ -1,6 +1,11 @@
 #ifndef _HEADER_CHUNK_HPP_
 #define _HEADER_CHUNK_HPP_
 
+#include <cstdint>
+#include <ostream>
+#include <variant>
+#include <vector>
+
 namespace midi
 {
 

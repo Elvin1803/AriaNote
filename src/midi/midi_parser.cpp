@@ -1,6 +1,7 @@
 #include "midi_parser.hpp"
 
 #include "chunk/event/meta_event.hpp"
+#include "chunk/event/sysex_event.hpp"
 #include "midi_format.hpp"
 
 namespace midi {
@@ -118,7 +119,7 @@ namespace parser {
         if (statusByte == 0xF0 || statusByte == 0xF7)
         {
             runningStatus = 0;
-            return ParseSysExEvent(midiReader);
+            return ParseSysExEvent(midiReader, statusByte);
         }
 
         // It means we are parsing a MIDI event. It that case, the running status is set:
@@ -153,10 +154,12 @@ namespace parser {
         }
     }
 
-    Event ParseSysExEvent(ByteReader& midiReader)
+    Event ParseSysExEvent(ByteReader& midiReader, uint8_t statusByte)
     {
-        // FIXME
-        return {};
+        const uint32_t length = midiReader.vlq();
+        auto data = midiReader.GetBytes(length);
+
+        return SysExEvent{statusByte, std::string(data.begin(), data.end())};
     }
 
     Event ParseMetaEvent(ByteReader& midiReader)

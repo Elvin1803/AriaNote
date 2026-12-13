@@ -1,6 +1,11 @@
 #ifndef _META_EVENT_H_
 #define _META_EVENT_H_
 
+#include <cstdint>
+#include <ostream>
+#include <string>
+#include <vector>
+
 namespace midi
 {
 

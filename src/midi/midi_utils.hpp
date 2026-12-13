@@ -1,6 +1,13 @@
 #ifndef _MIDI_UTILS_HPP_
 #define _MIDI_UTILS_HPP_
 
+#include <cstdint>
+#include <ostream>
+#include <string>
+#include <string_view>
+#include <variant>
+#include <vector>
+
 namespace midi
 {
 

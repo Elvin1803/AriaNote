@@ -1,4 +1,5 @@
 #include "midi/midi_representation.hpp"
+#include "utils/logger.hpp"
 
 // FIXME: better handling of the args
 int main(int argc, char** argv)

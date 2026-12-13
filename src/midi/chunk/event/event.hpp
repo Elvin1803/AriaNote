@@ -1,6 +1,8 @@
 #ifndef _EVENT_HPP_
 #define _EVENT_HPP_
 
+#include <variant>
+
 #include "meta_event.hpp"
 #include "midi_event.hpp"
 #include "sysex_event.hpp"

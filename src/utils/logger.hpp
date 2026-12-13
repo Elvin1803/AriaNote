@@ -1,6 +1,9 @@
 #ifndef _LOGGER_HPP_
 #define _LOGGER_HPP_
 
+#include <format>
+#include <sstream>
+
 #define LOG_CHANGE_OUTPUT(FILEOUT) utils::logger::GetLogger().SetOutputFile(FILEOUT);
 
 #define LOG_INFO(...)  utils::logger::GetLogger().Log(utils::logLevel::LOG_INFO,  __VA_ARGS__);

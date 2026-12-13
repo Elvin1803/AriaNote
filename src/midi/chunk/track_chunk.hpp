@@ -1,6 +1,10 @@
 #ifndef _TRACK_CHUNK_HPP_
 #define _TRACK_CHUNK_HPP_
 
+#include <cstdint>
+#include <ostream>
+#include <vector>
+
 #include "event/event.hpp"
 
 namespace midi

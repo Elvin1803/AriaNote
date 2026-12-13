@@ -29,12 +29,16 @@ namespace midi {
 
     uint16_t ByteReader::u16()
     {
-        return (static_cast<uint16_t>(u8()) << 8) | static_cast<uint16_t>(u8());
+        const uint8_t high = u8();
+        const uint8_t low  = u8();
+        return (static_cast<uint16_t>(high) << 8) | static_cast<uint16_t>(low);
     }
 
     uint32_t ByteReader::u32()
     {
-        return (static_cast<uint32_t>(u16()) << 16) | static_cast<uint32_t>(u16());
+        const uint16_t high = u16();
+        const uint16_t low  = u16();
+        return (static_cast<uint32_t>(high) << 16) | static_cast<uint32_t>(low);
     }
 
     std::vector<uint8_t> ByteReader::GetBytes(uint32_t count)

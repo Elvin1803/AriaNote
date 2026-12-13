@@ -7,6 +7,9 @@
 #ifndef _MIDI_FORMAT_HPP_
 #define _MIDI_FORMAT_HPP_
 
+#include <cstdint>
+#include <string_view>
+
 namespace midi
 {
 

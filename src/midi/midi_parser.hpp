@@ -1,6 +1,8 @@
 #ifndef _MIDI_PARSER_H_
 #define _MIDI_PARSER_H_
 
+#include <cstdint>
+
 #include "midi_utils.hpp"
 
 #include "chunk/event/event.hpp"
@@ -16,7 +18,7 @@ namespace parser {
     Event ParseEvent(ByteReader& midiReader, uint8_t& runningStatus);
 
     Event ParseMidiEvent(ByteReader& midiReader, uint8_t statusByte);
-    Event ParseSysExEvent(ByteReader& midiReader);
+    Event ParseSysExEvent(ByteReader& midiReader, uint8_t statusByte);
     Event ParseMetaEvent(ByteReader& midiReader);
 
 } // namespace parser

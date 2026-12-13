@@ -1,6 +1,9 @@
 #ifndef _MIDI_REPRESENTATION_HPP_
 #define _MIDI_REPRESENTATION_HPP_
 
+#include <string>
+#include <vector>
+
 #include "chunk/header_chunk.hpp"
 #include "chunk/track_chunk.hpp"
 

@@ -1,14 +1,19 @@
 #ifndef _SYSEX_EVENT_HPP_
 #define _SYSEX_EVENT_HPP_
 
+#include <cstdint>
+#include <ostream>
+#include <string>
+
 namespace midi
 {
 
-    // FIXME: I don't understand continuation events nor escape sequences
+    // -----------------------------------
+    // We probably don't care about that ?
+    // -----------------------------------
     struct SysExEvent
     {
-        SysExEvent();
-
+        uint8_t status;
         std::string message;
     };
 

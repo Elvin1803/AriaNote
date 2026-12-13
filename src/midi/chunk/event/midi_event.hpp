@@ -1,6 +1,10 @@
 #ifndef _MIDI_EVENT_HPP_
 #define _MIDI_EVENT_HPP_
 
+#include <cstdint>
+#include <ostream>
+#include <vector>
+
 namespace midi
 {
 
