@@ -2,6 +2,9 @@
 
 namespace midi {
 
+    ByteReader::ByteReader(const std::vector<uint8_t>& bytes)
+        : m_bytes(bytes){}
+
     ByteReader::ByteReader(const std::string& file)
     {
         std::ifstream f(file, std::ios::binary);
