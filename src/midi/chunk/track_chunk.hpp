@@ -12,9 +12,8 @@ namespace midi
 
     struct TrackEvent
     {
-        // a variable length quantity, (1 to 4 bytes) denoting the time since the previous event.
-        // FIXME: If I want to edit the MIDI, I think I will need to store the absolute time instead
-        uint32_t deltaTime;
+        // a variable length quantity, (1 to 4 bytes) denoting the time which it should be played.
+        uint32_t absoluteTime;
         // 2 or more bytes describing the event, of which there are three main types : MIDI, SysEx and Meta.
         Event event;
     };
@@ -29,9 +28,12 @@ namespace midi
     {
     public:
         const std::vector<TrackEvent>& GetEvents() const;
-        void PushEvent(uint32_t deltaTime, Event event);
+        void PushEvent(uint32_t absoluteTime, Event event);
 
     private:
+        // FIXME: When I'll edit the timestamp, I'll have to sort this vector
+        // or maybe I should use a better container idk
+        // Having the events be stored contiguously is nice tho
         std::vector<TrackEvent> m_events;
     };
 

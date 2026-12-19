@@ -77,11 +77,12 @@ namespace parser {
         TrackChunk chunk;
         // Parse all the events
         uint8_t runningStatus = 0;
+        uint32_t absoluteTime = 0;
         while (midiReader.GetCursorPos() < chunkEndPos)
         {
-            uint32_t deltaTime = midiReader.vlq();
+            absoluteTime += midiReader.vlq();
 
-            chunk.PushEvent(deltaTime, ParseEvent(midiReader, runningStatus));
+            chunk.PushEvent(absoluteTime, ParseEvent(midiReader, runningStatus));
         }
 
         return chunk;

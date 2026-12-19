@@ -27,7 +27,7 @@ namespace midi
 
     std::ostream& operator<<(std::ostream& out, const TrackEvent& event)
     {
-        out << "Track Event: {deltaTime: " << event.deltaTime
+        out << "Track Event: {absoluteTime: " << event.absoluteTime
             << ", Event: " << event.event << "}";
 
         return out;
