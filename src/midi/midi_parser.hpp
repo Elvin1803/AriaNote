@@ -15,6 +15,8 @@ namespace parser {
     HeaderChunk ParseHeader(ByteReader& midiReader);
     TrackChunk ParseTrack(ByteReader& midiReader, uint32_t chunkEndPos);
 
+    TrackChunk BuildTrackChunk(const std::vector<TrackEvent>& events);
+
     Event ParseEvent(ByteReader& midiReader, uint8_t& runningStatus);
 
     Event ParseMidiEvent(ByteReader& midiReader, uint8_t statusByte);

@@ -11,6 +11,36 @@
 namespace midi
 {
 
+    template <typename>
+    struct IsVariant : std::false_type {};
+
+    template <typename... Ts>
+    struct IsVariant<std::variant<Ts...>> : std::true_type {};
+
+    template <typename T, typename V>
+    const T* TryGetEventAsType(const V& variant)
+    {
+        return std::visit(
+            [](const auto& alternative) -> const T* {
+                using A = std::decay_t<decltype(alternative)>;
+                if constexpr (std::is_same_v<A, T>)
+                {
+                    return &alternative;
+                }
+                // because the variant can hold a variant
+                // un train peut en cacher un autre type of shit
+                else if constexpr (IsVariant<A>::value)
+                {
+                    return TryGetEventAsType<T>(alternative);
+                }
+                else
+                {
+                    return nullptr;
+                }
+            },
+            variant);
+    }
+
     template <typename... Ts>
     std::ostream& operator<<(std::ostream& out, const std::variant<Ts...>& v)
     {

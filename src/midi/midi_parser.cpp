@@ -1,8 +1,11 @@
 #include "midi_parser.hpp"
 
 #include "chunk/event/meta_event.hpp"
+#include "chunk/event/midi_event.hpp"
 #include "chunk/event/sysex_event.hpp"
+#include "chunk/track_chunk.hpp"
 #include "midi_format.hpp"
+#include "midi_utils.hpp"
 
 namespace midi {
 namespace parser {
@@ -74,7 +77,7 @@ namespace parser {
 
     TrackChunk ParseTrack(ByteReader& midiReader, uint32_t chunkEndPos)
     {
-        TrackChunk chunk;
+        std::vector<TrackEvent> events;
         // Parse all the events
         uint8_t runningStatus = 0;
         uint32_t absoluteTime = 0;
@@ -82,7 +85,65 @@ namespace parser {
         {
             absoluteTime += midiReader.vlq();
 
-            chunk.PushEvent(absoluteTime, ParseEvent(midiReader, runningStatus));
+            events.push_back({absoluteTime, ParseEvent(midiReader, runningStatus)});
+        }
+
+        return BuildTrackChunk(events);
+    }
+
+    TrackChunk BuildTrackChunk(const std::vector<TrackEvent>& events)
+    {
+        TrackChunk chunk;
+        // I don't expect a lot of pending notes at the same time so a vector is fine nano desu
+        std::vector<Note> pendingNotes;
+
+        for (const auto& event : events)
+        {
+            // Since we can add notes after the EOT we get here, I don't think we should include it here
+            if (TryGetEventAsType<EndOfTrackEvent>(event.event))
+            {
+                continue;
+            }
+
+            auto on  = TryGetEventAsType<NoteOnEvent>(event.event);
+            auto off = TryGetEventAsType<NoteOffEvent>(event.event);
+
+            // We push a note. A noteOn event with 0 velocity is the same as a NoteOff event
+            if (on && on->velocity > 0)
+            {
+                pendingNotes.push_back({on->channel, on->note, on->velocity, event.absoluteTime});
+                continue;
+            }
+
+            // This will be considered as a NoteOff Event (on->velocity == 0 means the note is off anyway)
+            if (on || off)
+            {
+                const uint8_t channel = on ? on->channel : off->channel;
+                const uint8_t note    = on ? on->note : off->note;
+
+                auto it = std::find_if(pendingNotes.begin(), pendingNotes.end(),
+                                       [&](const Note& n) { return n.channel == channel && n.note == note; });
+
+                if (it != pendingNotes.end())
+                {
+                    it->durationTicks = event.absoluteTime - it->startTick;
+                    chunk.AddNote(*it);
+                    pendingNotes.erase(it);
+                }
+                else
+                {
+                    LOG_WARN("NoteOffEvent without a previous NoteOnEvent !");
+                }
+
+                continue;
+            }
+
+            chunk.AddEvent(event.absoluteTime, event.event);
+        }
+
+        if (!pendingNotes.empty())
+        {
+            LOG_WARN("The MIDI file had opened notes that aren't stopped. They are ignored...");
         }
 
         return chunk;

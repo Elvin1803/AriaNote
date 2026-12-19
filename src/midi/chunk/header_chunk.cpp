@@ -66,9 +66,9 @@ namespace midi
 
     std::ostream& operator<<(std::ostream& out, const HeaderChunk& chunk)
     {
-        out << "Header Chunk: {Format: " << chunk.GetFormat()
-            << ", Number of tracks: " << chunk.GetNumberOfTracks()
-            << ", " << chunk.GetTickdiv() << "}";
+        out << "Header Chunk: {Format: " << chunk.m_format
+            << ", Number of tracks: " << chunk.m_ntracks
+            << ", " << chunk.m_tickdiv << "}";
 
         return out;
     }

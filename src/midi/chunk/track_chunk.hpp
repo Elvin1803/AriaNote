@@ -10,12 +10,26 @@
 namespace midi
 {
 
+    // We store the notes events in a different format internally because it's a pain to edit otherwise
+    struct Note
+    {
+        uint8_t channel;
+        uint8_t note;
+        uint8_t velocity;
+        uint32_t startTick;
+        uint32_t durationTicks = 0;
+
+        friend std::ostream& operator<<(std::ostream& out, const Note& note);
+    };
+
     struct TrackEvent
     {
         // a variable length quantity, (1 to 4 bytes) denoting the time which it should be played.
         uint32_t absoluteTime;
         // 2 or more bytes describing the event, of which there are three main types : MIDI, SysEx and Meta.
         Event event;
+
+        friend std::ostream& operator<<(std::ostream& out, const TrackEvent& event);
     };
 
 
@@ -27,21 +41,22 @@ namespace midi
     class TrackChunk
     {
     public:
-        const std::vector<TrackEvent>& GetEvents() const;
-        void PushEvent(uint32_t absoluteTime, Event event);
+        void AddNote(const Note& note);
+        void AddEvent(uint32_t absoluteTime, Event event);
+
+        friend std::ostream& operator<<(std::ostream& out, const TrackChunk& chunk);
 
     private:
-        // FIXME: When I'll edit the timestamp, I'll have to sort this vector
-        // or maybe I should use a better container idk
-        // Having the events be stored contiguously is nice tho
-        std::vector<TrackEvent> m_events;
+        // These both represent the events, they dont need to be sorted here.
+        std::vector<Note> m_notes;
+        std::vector<TrackEvent> m_otherEvents; // This won't contain any event related to note events
     };
 
     void Serialize(const TrackEvent& e, std::vector<uint8_t>& output);
-    void Serialize(const TrackChunk& chunk, std::vector<uint8_t>& output);
 
-    std::ostream& operator<<(std::ostream& out, const TrackEvent& event);
-    std::ostream& operator<<(std::ostream& out, const TrackChunk& chunk);
+    // When serializing the events, we will create the MIDI events for the notes, add then with the other events and
+    // sort every events before serializing. This should work.
+    void Serialize(const TrackChunk& chunk, std::vector<uint8_t>& output);
 
 } // namespace midi
 

@@ -12,12 +12,16 @@ namespace midi
     struct MetricalTiming
     {
         uint16_t ticksPerQuarterNote; // Quarter note == Noire en français
+
+        friend std::ostream& operator<<(std::ostream& out, const MetricalTiming& t);
     };
 
     struct TimeCodeTiming
     {
         uint8_t fps;
         uint8_t subframeResolution;
+
+        friend std::ostream& operator<<(std::ostream& out, const TimeCodeTiming& t);
     };
 
     using TickDivision = std::variant<MetricalTiming, TimeCodeTiming>;
@@ -37,6 +41,8 @@ namespace midi
         void SetFormat(uint16_t format);
         void SetNumberOfTracks(uint16_t ntracks);
         void SetTickdiv(TickDivision tickdiv);
+
+        friend std::ostream& operator<<(std::ostream& out, const HeaderChunk& chunk);
 
     private:
         /*
@@ -96,10 +102,6 @@ namespace midi
     void Serialize(const TimeCodeTiming& t, std::vector<uint8_t>& output);
 
     void Serialize(const HeaderChunk& chunk, std::vector<uint8_t>& output);
-
-    std::ostream& operator<<(std::ostream& out, const MetricalTiming& t);
-    std::ostream& operator<<(std::ostream& out, const TimeCodeTiming& t);
-    std::ostream& operator<<(std::ostream& out, const HeaderChunk& chunk);
 
 } // namespace midi
 

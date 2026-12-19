@@ -5,14 +5,14 @@
 namespace midi
 {
 
-    const std::vector<TrackEvent>& TrackChunk::GetEvents() const
+    void TrackChunk::AddNote(const Note& note)
     {
-        return m_events;
+        m_notes.push_back(note);
     }
 
-    void TrackChunk::PushEvent(uint32_t deltaTime, Event event)
+    void TrackChunk::AddEvent(uint32_t absoluteTime, Event event)
     {
-        m_events.emplace_back(deltaTime, std::move(event));
+        m_otherEvents.emplace_back(absoluteTime, std::move(event));
     }
 
     void Serialize(const TrackEvent& e, std::vector<uint8_t>& output)
@@ -33,10 +33,36 @@ namespace midi
         return out;
     }
 
+    std::ostream& operator<<(std::ostream& out, const Note& note)
+    {
+        out << "Note: {channel: " << static_cast<int>(note.channel)
+            << ", note: " << static_cast<int>(note.note)
+            << ", velocity: " << static_cast<int>(note.velocity)
+            << ", startTick: " << note.startTick
+            << ", duration: " << note.durationTicks << "}";
+
+        return out;
+    }
+
     std::ostream& operator<<(std::ostream& out, const TrackChunk& chunk)
     {
-        const auto& events = chunk.GetEvents();
-        out << "Track Chunk: {";
+        const auto& notes  = chunk.m_notes;
+        const auto& events = chunk.m_otherEvents;
+
+        out << "Track Chunk: {\n";
+
+        // print the notes
+        for (auto it = notes.begin(); it != notes.end(); it++)
+        {
+            if (it != notes.begin())
+            {
+                out << "\n";
+            }
+            out << *it;
+        }
+        out << "}\n";
+
+        // Then print the other events
         for (auto it = events.begin(); it != events.end(); it++)
         {
             if (it != events.begin())
