@@ -41,6 +41,9 @@ namespace midi
     class TrackChunk
     {
     public:
+        const std::vector<Note>& GetNotes() const;
+        const std::vector<TrackEvent>& GetOtherEvents() const;
+
         void AddNote(const Note& note);
         void AddEvent(uint32_t absoluteTime, Event event);
 
@@ -52,7 +55,7 @@ namespace midi
         std::vector<TrackEvent> m_otherEvents; // This won't contain any event related to note events
     };
 
-    void Serialize(const TrackEvent& e, std::vector<uint8_t>& output);
+    void Serialize(const TrackEvent& e, uint32_t deltaTime, std::vector<uint8_t>& output);
 
     // When serializing the events, we will create the MIDI events for the notes, add then with the other events and
     // sort every events before serializing. This should work.

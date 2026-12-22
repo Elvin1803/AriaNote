@@ -12,7 +12,14 @@ int main(int argc, char** argv)
 
     LOG_TRACE("Started AriaNote");
 
-    midi::MidiRepresentation r(argv[1]);
+    try
+    {
+        midi::MidiRepresentation r(argv[1]);
+    }
+    catch (const std::exception& e)
+    {
+        LOG_ERROR("Could not parse MIDI input\nReason: {}", e.what());
+    }
 
     return 0;
 }

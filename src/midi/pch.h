@@ -1,6 +1,8 @@
 #ifndef _MIDI_PCH_H_
 #define _MIDI_PCH_H_
 
+#include <algorithm>
+
 #include <fstream>
 
 #include <iostream>

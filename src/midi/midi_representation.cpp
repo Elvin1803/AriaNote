@@ -3,27 +3,24 @@
 #include "midi_format.hpp"
 #include "midi_parser.hpp"
 
-namespace midi {
+namespace midi
+{
 
     MidiRepresentation::MidiRepresentation() {}
 
-    MidiRepresentation::MidiRepresentation(const std::string& file)
+    MidiRepresentation::MidiRepresentation(ByteReader& midiReader)
     {
-        try
-        {
-            ParseFile(file);
-        }
-        catch (const std::runtime_error& e)
-        {
-            LOG_ERROR("Could not parse file: {}\nReason: {}", file, e.what());
-        }
+        FromBytes(midiReader);
     }
 
-    void MidiRepresentation::ParseFile(const std::string& file)
+    MidiRepresentation::MidiRepresentation(const std::string& file)
     {
-        LOG_TRACE("Parsing file: {}", file);
         ByteReader midiReader(file);
+        FromBytes(midiReader);
+    }
 
+    void MidiRepresentation::FromBytes(ByteReader& midiReader)
+    {
         LOG_TRACE("Parsing Header Chunk");
         m_headerChunk = parser::ParseHeader(midiReader);
         LOG_TRACE(m_headerChunk);
@@ -46,6 +43,25 @@ namespace midi {
             m_trackChunks.push_back(parser::ParseTrack(midiReader, chunkEndPos));
             LOG_TRACE(m_trackChunks.back());
             currentTrackNb++;
+        }
+    }
+
+    const HeaderChunk& MidiRepresentation::GetHeaderChunk() const
+    {
+        return m_headerChunk;
+    }
+
+    const std::vector<TrackChunk>& MidiRepresentation::GetTrackChunks() const
+    {
+        return m_trackChunks;
+    }
+
+    void Serialize(const MidiRepresentation& rep, std::vector<uint8_t>& output)
+    {
+        Serialize(rep.GetHeaderChunk(), output);
+        for (const auto& track : rep.GetTrackChunks())
+        {
+            Serialize(track, output);
         }
     }
 

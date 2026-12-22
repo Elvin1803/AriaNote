@@ -313,7 +313,7 @@ namespace parser {
             return SequencerSpecificEvent{std::move(data)};
         }
 
-        return UnknownMetaEvent{type, std::move(data)};
+        return UnknownMetaEvent{static_cast<MetaEventType>(type), std::move(data)};
     }
 
 } // namespace parser

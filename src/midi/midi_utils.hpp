@@ -41,12 +41,27 @@ namespace midi
             variant);
     }
 
+    /*
+     * This helps print variants
+     */
     template <typename... Ts>
     std::ostream& operator<<(std::ostream& out, const std::variant<Ts...>& v)
     {
         std::visit([&out](const auto& e) {out << e;}, v);
         return out;
     }
+
+    /*
+     * Helpers for serializing
+     */
+    template <typename... Ts>
+    void Serialize(const std::variant<Ts...>& v, std::vector<uint8_t>& output)
+    {
+        std::visit([&output](const auto& e) {Serialize(e, output);}, v);
+    }
+    void WriteVlq(uint32_t value, std::vector<uint8_t>& output);
+    void WriteU16(uint32_t value, std::vector<uint8_t>& output);
+    void WriteU32(uint32_t value, std::vector<uint8_t>& output);
 
     /*
      * This class will help decode a file or a byte array as MIDI format.

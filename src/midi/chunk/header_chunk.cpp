@@ -37,17 +37,29 @@ namespace midi
 
     void Serialize(const MetricalTiming& t, std::vector<uint8_t>& output)
     {
-        LOG_WARN("MetricalTiming::Serialize not implemented");
+        WriteU16((t.ticksPerQuarterNote & 0x7FFF), output); // Bit 15 = 0 to indicate the metrical timing
     }
 
     void Serialize(const TimeCodeTiming& t, std::vector<uint8_t>& output)
     {
-        LOG_WARN("TimeCode::Serialize not implemented");
+        output.push_back(static_cast<uint8_t>(-static_cast<int8_t>(t.fps))); // stored as 2's complement, bit 15 = 1
+        output.push_back(t.subframeResolution);
     }
 
     void Serialize(const HeaderChunk& chunk, std::vector<uint8_t>& output)
     {
-        LOG_WARN("HeaderChunk::Serialize not implemented");
+        // Push the header identifier
+        output.push_back('M');
+        output.push_back('T');
+        output.push_back('h');
+        output.push_back('d');
+
+        WriteU32(6, output); // length of 6
+
+        WriteU16(chunk.GetFormat(), output);
+        WriteU16(chunk.GetNumberOfTracks(), output);
+
+        Serialize(chunk.GetTickdiv(), output);
     }
 
     std::ostream& operator<<(std::ostream& out, const MetricalTiming& t)

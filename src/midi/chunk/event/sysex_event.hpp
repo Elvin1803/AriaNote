@@ -15,12 +15,11 @@ namespace midi
     {
         uint8_t status;
         std::string message;
+
+        friend std::ostream& operator<<(std::ostream& out, const SysExEvent& e);
     };
 
     void Serialize(const SysExEvent& e, std::vector<uint8_t>& output);
-
-    std::ostream& operator<<(std::ostream& out, const SysExEvent& e);
-
 
 } // namespace midi
 

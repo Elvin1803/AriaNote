@@ -1,100 +1,153 @@
 #include "meta_event.hpp"
 
+#include "midi/midi_utils.hpp"
+
 namespace midi {
+
+    namespace
+    {
+        // FF type
+        void WriteHeader(MetaEventType type, std::vector<uint8_t>& output)
+        {
+            output.push_back(0xFF);
+            output.push_back(static_cast<uint8_t>(type));
+        }
+
+        // FF type len bytes
+        void WriteBytes(MetaEventType type, const std::vector<uint8_t>& data, size_t size, std::vector<uint8_t>& output)
+        {
+            WriteHeader(type, output);
+            WriteVlq(static_cast<uint32_t>(size), output);
+            output.insert(output.end(), data.begin(), data.end());
+        }
+
+        // FF type len text
+        void WriteText(MetaEventType type, const std::string& text, std::vector<uint8_t>& output)
+        {
+            WriteHeader(type, output);
+            WriteVlq(static_cast<uint32_t>(text.length()), output);
+            output.insert(output.end(), text.begin(), text.end());
+        }
+    } // namespace
 
     void Serialize(const SequenceNumberEvent& e, std::vector<uint8_t>& output)
     {
-        LOG_WARN("SequenceNumberEvent::Serialize not implemented");
+        WriteHeader(MetaEventType::SequenceNumber, output);
+        output.push_back(0x02);
+        WriteU16(e.number, output);
     }
 
     void Serialize(const TextEvent& e, std::vector<uint8_t>& output)
     {
-        LOG_WARN("TextEvent::Serialize not implemented");
+        WriteText(MetaEventType::Text, e.text, output);
     }
 
     void Serialize(const CopyrightEvent& e, std::vector<uint8_t>& output)
     {
-        LOG_WARN("CopyrightEvent::Serialize not implemented");
+        WriteText(MetaEventType::Copyright, e.copyright, output);
     }
 
     void Serialize(const TrackNameEvent& e, std::vector<uint8_t>& output)
     {
-        LOG_WARN("TrackNameEvent::Serialize not implemented");
+        WriteText(MetaEventType::TrackName, e.trackName, output);
     }
 
     void Serialize(const InstrumentNameEvent& e, std::vector<uint8_t>& output)
     {
-        LOG_WARN("InstrumentNameEvent::Serialize not implemented");
+        WriteText(MetaEventType::InstrumentName, e.instrumentName, output);
     }
 
     void Serialize(const LyricEvent& e, std::vector<uint8_t>& output)
     {
-        LOG_WARN("LyricEvent::Serialize not implemented");
+        WriteText(MetaEventType::Lyric, e.lyric, output);
     }
 
     void Serialize(const MarkerEvent& e, std::vector<uint8_t>& output)
     {
-        LOG_WARN("MarkerEvent::Serialize not implemented");
+        WriteText(MetaEventType::Marker, e.marker, output);
     }
 
     void Serialize(const CuePointEvent& e, std::vector<uint8_t>& output)
     {
-        LOG_WARN("CuePointEvent::Serialize not implemented");
+        WriteText(MetaEventType::CuePoint, e.cuePoint, output);
     }
 
     void Serialize(const ProgramNameEvent& e, std::vector<uint8_t>& output)
     {
-        LOG_WARN("ProgramNameEvent::Serialize not implemented");
+        WriteText(MetaEventType::ProgramName, e.programName, output);
     }
 
     void Serialize(const DeviceNameEvent& e, std::vector<uint8_t>& output)
     {
-        LOG_WARN("DeviceNameEvent::Serialize not implemented");
+        WriteText(MetaEventType::DeviceName, e.deviceName, output);
     }
 
     void Serialize(const ChannelPrefixEvent& e, std::vector<uint8_t>& output)
     {
-        LOG_WARN("ChannelPrefixEvent::Serialize not implemented");
+        WriteHeader(MetaEventType::ChannelPrefix, output);
+        output.push_back(0x01);
+        output.push_back(e.channel);
     }
 
     void Serialize(const MidiPortEvent& e, std::vector<uint8_t>& output)
     {
-        LOG_WARN("MidiPortEvent::Serialize not implemented");
+        WriteHeader(MetaEventType::MidiPort, output);
+        output.push_back(0x01);
+        output.push_back(e.port);
     }
 
     void Serialize(const EndOfTrackEvent&, std::vector<uint8_t>& output)
     {
-        LOG_WARN("EndOfTrackEvent::Serialize not implemented");
+        WriteHeader(MetaEventType::EndOfTrack, output);
+        output.push_back(0x00);
     }
 
     void Serialize(const SetTempoEvent& e, std::vector<uint8_t>& output)
     {
-        LOG_WARN("SetTempoEvent::Serialize not implemented");
+        WriteHeader(MetaEventType::SetTempo, output);
+        output.push_back(0x03);
+        output.push_back(static_cast<uint8_t>((e.microsecondsPerQuarterNote >> 16) & 0xFF));
+        output.push_back(static_cast<uint8_t>((e.microsecondsPerQuarterNote >> 8) & 0xFF));
+        output.push_back(static_cast<uint8_t>(e.microsecondsPerQuarterNote & 0xFF));
     }
 
     void Serialize(const SmpteOffsetEvent& e, std::vector<uint8_t>& output)
     {
-        LOG_WARN("SmpteOffsetEvent::Serialize not implemented");
+        WriteHeader(MetaEventType::SmpteOffset, output);
+        output.push_back(0x05);
+        output.push_back(e.hours);
+        output.push_back(e.minutes);
+        output.push_back(e.seconds);
+        output.push_back(e.frames);
+        output.push_back(e.subframes);
     }
 
     void Serialize(const TimeSignatureEvent& e, std::vector<uint8_t>& output)
     {
-        LOG_WARN("TimeSignatureEvent::Serialize not implemented");
+        WriteHeader(MetaEventType::TimeSignature, output);
+        output.push_back(0x04);
+        output.push_back(e.numerator);
+        output.push_back(e.denominatorPower);
+        output.push_back(e.clocksPerClick);
+        output.push_back(e.thirtySecondsPer24Clocks);
     }
 
     void Serialize(const KeySignatureEvent& e, std::vector<uint8_t>& output)
     {
-        LOG_WARN("KeySignatureEvent::Serialize not implemented");
+        WriteHeader(MetaEventType::KeySignature, output);
+        output.push_back(0x02);
+        output.push_back(static_cast<uint8_t>(e.sharpsOrFlats)); // stored as 2's complement
+        output.push_back(e.minor ? 1 : 0);
     }
 
     void Serialize(const SequencerSpecificEvent& e, std::vector<uint8_t>& output)
     {
-        LOG_WARN("SequencerSpecificEvent::Serialize not implemented");
+        WriteBytes(MetaEventType::SequencerSpecific, e.data, e.data.size(), output);
     }
 
     void Serialize(const UnknownMetaEvent& e, std::vector<uint8_t>& output)
     {
-        LOG_WARN("UnknownMetaEvent::Serialize not implemented");
+        WriteBytes(e.type, e.data, e.data.size(), output);
     }
 
 

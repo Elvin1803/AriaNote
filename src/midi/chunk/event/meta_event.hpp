@@ -6,6 +6,8 @@
 #include <string>
 #include <vector>
 
+#include "midi/midi_format.hpp"
+
 namespace midi
 {
 
@@ -15,6 +17,8 @@ namespace midi
     struct SequenceNumberEvent
     {
         uint16_t number;
+
+        friend std::ostream& operator<<(std::ostream& out, const SequenceNumberEvent& e);
     };
 
     // ----------------------------------
@@ -23,6 +27,8 @@ namespace midi
     struct TextEvent
     {
         std::string text;
+
+        friend std::ostream& operator<<(std::ostream& out, const TextEvent& e);
     };
 
     // --------------------------------------------------------------------------------------------
@@ -31,6 +37,8 @@ namespace midi
     struct CopyrightEvent
     {
         std::string copyright;
+
+        friend std::ostream& operator<<(std::ostream& out, const CopyrightEvent& e);
     };
 
     // --------------------------------------------------------------------------------------------------------------
@@ -40,6 +48,8 @@ namespace midi
     struct TrackNameEvent
     {
         std::string trackName;
+
+        friend std::ostream& operator<<(std::ostream& out, const TrackNameEvent& e);
     };
 
     // ----------------------------------------------------------------------------------------------
@@ -48,6 +58,8 @@ namespace midi
     struct InstrumentNameEvent
     {
         std::string instrumentName;
+
+        friend std::ostream& operator<<(std::ostream& out, const InstrumentNameEvent& e);
     };
 
     // -----------------------------------------------
@@ -56,6 +68,8 @@ namespace midi
     struct LyricEvent
     {
         std::string lyric;
+
+        friend std::ostream& operator<<(std::ostream& out, const LyricEvent& e);
     };
 
     // ---------------------------------------------------------------------------------------------
@@ -64,6 +78,8 @@ namespace midi
     struct MarkerEvent
     {
         std::string marker;
+
+        friend std::ostream& operator<<(std::ostream& out, const MarkerEvent& e);
     };
 
     // -------------------------------------------------------------------------------------------------------------
@@ -73,6 +89,8 @@ namespace midi
     struct CuePointEvent
     {
         std::string cuePoint;
+
+        friend std::ostream& operator<<(std::ostream& out, const CuePointEvent& e);
     };
 
     // ------------------------------------------------------------------------------------------------------------
@@ -82,6 +100,8 @@ namespace midi
     struct ProgramNameEvent
     {
         std::string programName;
+
+        friend std::ostream& operator<<(std::ostream& out, const ProgramNameEvent& e);
     };
 
     // ---------------------------------------------------------------------------
@@ -90,6 +110,8 @@ namespace midi
     struct DeviceNameEvent
     {
         std::string deviceName;
+
+        friend std::ostream& operator<<(std::ostream& out, const DeviceNameEvent& e);
     };
 
     // -----------------------------------------------------
@@ -98,14 +120,18 @@ namespace midi
     struct ChannelPrefixEvent
     {
         uint8_t channel;
+
+        friend std::ostream& operator<<(std::ostream& out, const ChannelPrefixEvent& e);
     };
 
-    // ----------------------------------------------
+    // ------------------------------------------------
     // port is a byte specifying the MIDI port (0-127).
-    // ----------------------------------------------
+    // ------------------------------------------------
     struct MidiPortEvent
     {
         uint8_t port;
+
+        friend std::ostream& operator<<(std::ostream& out, const MidiPortEvent& e);
     };
 
     // -----------------------------------------------------------------------------------------------------------------
@@ -113,6 +139,7 @@ namespace midi
     // -----------------------------------------------------------------------------------------------------------------
     struct EndOfTrackEvent
     {
+        friend std::ostream& operator<<(std::ostream& out, const EndOfTrackEvent& e);
     };
 
     // --------------------------------------------------------------------------------------------
@@ -121,6 +148,8 @@ namespace midi
     struct SetTempoEvent
     {
         uint32_t microsecondsPerQuarterNote;
+
+        friend std::ostream& operator<<(std::ostream& out, const SetTempoEvent& e);
     };
 
     // --------------------------------------------------------------
@@ -133,6 +162,8 @@ namespace midi
         uint8_t seconds;
         uint8_t frames;
         uint8_t subframes;
+
+        friend std::ostream& operator<<(std::ostream& out, const SmpteOffsetEvent& e);
     };
 
     // --------------------------------------------------------------
@@ -149,6 +180,8 @@ namespace midi
         uint8_t denominatorPower;
         uint8_t clocksPerClick;
         uint8_t thirtySecondsPer24Clocks;
+
+        friend std::ostream& operator<<(std::ostream& out, const TimeSignatureEvent& e);
     };
 
     // -------------------------------------------------------------------------------------------------
@@ -160,6 +193,8 @@ namespace midi
     {
         int8_t sharpsOrFlats;
         bool minor;
+
+        friend std::ostream& operator<<(std::ostream& out, const KeySignatureEvent& e);
     };
 
     // ----------------------------------------------------------
@@ -168,6 +203,8 @@ namespace midi
     struct SequencerSpecificEvent
     {
         std::vector<uint8_t> data;
+
+        friend std::ostream& operator<<(std::ostream& out, const SequencerSpecificEvent& e);
     };
 
     // ----------------------------------------------------------------------------------------------------------------
@@ -176,8 +213,10 @@ namespace midi
     // ----------------------------------------------------------------------------------------------------------------
     struct UnknownMetaEvent
     {
-        uint8_t type;
+        MetaEventType type;
         std::vector<uint8_t> data;
+
+        friend std::ostream& operator<<(std::ostream& out, const UnknownMetaEvent& e);
     };
 
     // FF 00 02 ssss
@@ -218,26 +257,6 @@ namespace midi
     void Serialize(const SequencerSpecificEvent& e, std::vector<uint8_t>& output);
     // FF type len data
     void Serialize(const UnknownMetaEvent& e, std::vector<uint8_t>& output);
-
-    std::ostream& operator<<(std::ostream& out, const SequenceNumberEvent& e);
-    std::ostream& operator<<(std::ostream& out, const TextEvent& e);
-    std::ostream& operator<<(std::ostream& out, const CopyrightEvent& e);
-    std::ostream& operator<<(std::ostream& out, const TrackNameEvent& e);
-    std::ostream& operator<<(std::ostream& out, const InstrumentNameEvent& e);
-    std::ostream& operator<<(std::ostream& out, const LyricEvent& e);
-    std::ostream& operator<<(std::ostream& out, const MarkerEvent& e);
-    std::ostream& operator<<(std::ostream& out, const CuePointEvent& e);
-    std::ostream& operator<<(std::ostream& out, const ProgramNameEvent& e);
-    std::ostream& operator<<(std::ostream& out, const DeviceNameEvent& e);
-    std::ostream& operator<<(std::ostream& out, const ChannelPrefixEvent& e);
-    std::ostream& operator<<(std::ostream& out, const MidiPortEvent& e);
-    std::ostream& operator<<(std::ostream& out, const EndOfTrackEvent& e);
-    std::ostream& operator<<(std::ostream& out, const SetTempoEvent& e);
-    std::ostream& operator<<(std::ostream& out, const SmpteOffsetEvent& e);
-    std::ostream& operator<<(std::ostream& out, const TimeSignatureEvent& e);
-    std::ostream& operator<<(std::ostream& out, const KeySignatureEvent& e);
-    std::ostream& operator<<(std::ostream& out, const SequencerSpecificEvent& e);
-    std::ostream& operator<<(std::ostream& out, const UnknownMetaEvent& e);
 
 } // namespace midi
 

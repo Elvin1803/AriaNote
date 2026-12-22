@@ -2,6 +2,35 @@
 
 namespace midi {
 
+    void WriteVlq(uint32_t value, std::vector<uint8_t>& output)
+    {
+        uint8_t buffer[5];
+        int count = 0;
+        buffer[count++] = value & 0x7F;
+        while ((value >>= 7) > 0)
+        {
+            buffer[count++] = static_cast<uint8_t>((value & 0x7F) | 0x80);
+        }
+        while (count > 0)
+        {
+            output.push_back(buffer[--count]);
+        }
+    }
+
+    void WriteU16(uint32_t value, std::vector<uint8_t>& output)
+    {
+        output.push_back(static_cast<uint8_t>(value >> 8));
+        output.push_back(static_cast<uint8_t>(value & 0xFF));
+    }
+
+    void WriteU32(uint32_t value, std::vector<uint8_t>& output)
+    {
+        output.push_back(static_cast<uint8_t>((value >> 24) & 0xFF));
+        output.push_back(static_cast<uint8_t>((value >> 16) & 0xFF));
+        output.push_back(static_cast<uint8_t>((value >> 8) & 0xFF));
+        output.push_back(static_cast<uint8_t>(value & 0xFF));
+    }
+
     ByteReader::ByteReader(const std::vector<uint8_t>& bytes)
         : m_bytes(bytes){}
 

@@ -16,6 +16,8 @@ namespace midi
         uint8_t channel;
         uint8_t note;
         uint8_t velocity;
+
+        friend std::ostream& operator<<(std::ostream& out, const NoteOffEvent& e);
     };
 
     // -----------------------------------------------------
@@ -26,6 +28,8 @@ namespace midi
         uint8_t channel;
         uint8_t note;
         uint8_t velocity = 64;
+
+        friend std::ostream& operator<<(std::ostream& out, const NoteOnEvent& e);
     };
 
     // -------------------------------------------------------------------
@@ -36,6 +40,8 @@ namespace midi
         uint8_t channel;
         uint8_t note;
         uint8_t pressure;
+
+        friend std::ostream& operator<<(std::ostream& out, const PolyphonicPressureEvent& e);
     };
 
     // ----------------------------------------------------------
@@ -46,6 +52,8 @@ namespace midi
         uint8_t channel;
         uint8_t controller;
         uint8_t value;
+
+        friend std::ostream& operator<<(std::ostream& out, const ControllerChangeEvent& e);
     };
 
     // ----------------------------------------------------------------------------
@@ -55,6 +63,8 @@ namespace midi
     {
         uint8_t channel;
         uint8_t program;
+
+        friend std::ostream& operator<<(std::ostream& out, const ProgramChangeEvent& e);
     };
 
     // ----------------------------------------------------------------------------
@@ -64,6 +74,8 @@ namespace midi
     {
         uint8_t channel;
         uint8_t pressure;
+
+        friend std::ostream& operator<<(std::ostream& out, const ChannelPressureEvent& e);
     };
 
     // -------------------------------------------------------------------
@@ -79,6 +91,8 @@ namespace midi
         // 00 00 gives the maximum downwards bend,
         // 7F 7F the maximum upwards bend.
         uint16_t value;
+
+        friend std::ostream& operator<<(std::ostream& out, const PitchBendEvent& e);
     };
 
     // 3 bytes : 8n note velocity
@@ -95,15 +109,6 @@ namespace midi
     void Serialize(const ChannelPressureEvent& e, std::vector<uint8_t>& output);
     // 3 bytes : En lsb msb
     void Serialize(const PitchBendEvent& e, std::vector<uint8_t>& output);
-
-    std::ostream& operator<<(std::ostream& out, const NoteOffEvent& e);
-    std::ostream& operator<<(std::ostream& out, const NoteOnEvent& e);
-    std::ostream& operator<<(std::ostream& out, const PolyphonicPressureEvent& e);
-    std::ostream& operator<<(std::ostream& out, const ControllerChangeEvent& e);
-    std::ostream& operator<<(std::ostream& out, const ProgramChangeEvent& e);
-    std::ostream& operator<<(std::ostream& out, const ChannelPressureEvent& e);
-    std::ostream& operator<<(std::ostream& out, const PitchBendEvent& e);
-
 
 } // namespace midi
 

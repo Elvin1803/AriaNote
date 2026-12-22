@@ -252,7 +252,7 @@ namespace event
         const auto event = midi::parser::ParseMetaEvent(reader);
         const auto& e    = GetMeta<midi::UnknownMetaEvent>(event);
 
-        EXPECT_EQ(e.type, 0x60);
+        EXPECT_EQ(static_cast<uint8_t>(e.type), 0x60);
         EXPECT_EQ(e.data, (Bytes{0xAA, 0xBB}));
         EXPECT_EQ(reader.GetCursorPos(), 4);
     }
@@ -263,7 +263,7 @@ namespace event
         const auto event = midi::parser::ParseMetaEvent(reader);
         const auto& e    = GetMeta<midi::UnknownMetaEvent>(event);
 
-        EXPECT_EQ(e.type, 0x51);
+        EXPECT_EQ(static_cast<uint8_t>(e.type), 0x51);
         EXPECT_EQ(e.data, (Bytes{0x07, 0xA1}));
         EXPECT_EQ(reader.GetCursorPos(), 4);
     }
