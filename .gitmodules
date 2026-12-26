@@ -1,3 +1,6 @@
 [submodule "tests/googletest"]
-	path = tests/googletest
+	path = external/googletest
 	url = https://github.com/google/googletest
+[submodule "external/libremidi"]
+	path = external/libremidi
+	url = https://github.com/celtera/libremidi

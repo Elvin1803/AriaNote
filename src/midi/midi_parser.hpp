@@ -2,6 +2,7 @@
 #define _MIDI_PARSER_H_
 
 #include <cstdint>
+#include <optional>
 
 #include "midi_utils.hpp"
 
@@ -18,6 +19,7 @@ namespace parser {
     TrackChunk BuildTrackChunk(const std::vector<TrackEvent>& events);
 
     Event ParseEvent(ByteReader& midiReader, uint8_t& runningStatus);
+    std::optional<Event> ParseLiveEvent(ByteReader& midiReader);
 
     Event ParseMidiEvent(ByteReader& midiReader, uint8_t statusByte);
     Event ParseSysExEvent(ByteReader& midiReader, uint8_t statusByte);

@@ -189,6 +189,32 @@ namespace parser {
         return ParseMidiEvent(midiReader, statusByte);
     }
 
+    std::optional<Event> ParseLiveEvent(ByteReader& midiReader)
+    {
+        try
+        {
+            auto statusByte = midiReader.u8();
+
+            if (statusByte == 0xFF)
+            {
+                return ParseMetaEvent(midiReader);
+            }
+
+            if (statusByte == 0xF0 || statusByte == 0xF7)
+            {
+                LOG_WARN("SysEx events are ignored while parsing live messages");
+                return std::nullopt;
+            }
+
+            return ParseMidiEvent(midiReader, statusByte);
+        }
+        catch (const std::exception& e)
+        {
+            LOG_WARN("Could not parse live message: {}", e.what());
+            return std::nullopt;
+        }
+    }
+
     Event ParseMidiEvent(ByteReader& midiReader, uint8_t statusByte)
     {
         uint8_t channel = statusByte & 0x0F;
